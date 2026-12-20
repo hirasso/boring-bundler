@@ -4,7 +4,7 @@ Copy-paste setups for common situations. Pick the one closest to yours, tweak it
 
 ## On the host
 
-Herd, MAMP, Valet, … The site and the bundler run on the same machine.
+[Herd](https://herd.laravel.com), [MAMP](https://www.mamp.info), [Valet](https://laravel.com/docs/valet), … The site and the bundler run on the same machine.
 
 ```js
 import { defineConfig, tailwindcss, lan } from 'boring-bundler';
@@ -24,7 +24,7 @@ export default defineConfig({
 
 ## Inside a container
 
-DDEV ([add-on](integrations/ddev.md)), devcontainers, Docker, … The bundler runs inside the container, the browser on the host.
+[DDEV](https://ddev.com) ([add-on](integrations/ddev.md)), [devcontainers](https://containers.dev), [Docker](https://www.docker.com), … The bundler runs inside the container, the browser on the host.
 
 - The page connects to `<url protocol + host>:<reloadPort>`: use a fixed `reloadPort` and expose it (Docker Compose: `ports`, devcontainers: `forwardPorts`)
 - The container sees neither the host's LAN IP nor its mapped port: pass in [`accessUrl`](plugins/lan.md#accessurl), e.g. `http://192.168.1.5:32771`
@@ -88,7 +88,7 @@ export default defineConfig({
 
 ## Path aliases
 
-esbuild reads `paths` from `tsconfig.json` (or `jsconfig.json`), for JS and CSS imports:
+esbuild [reads `paths`](https://esbuild.github.io/content-types/#tsconfig-json) from `tsconfig.json` (or `jsconfig.json`), for JS and CSS imports:
 
 ```json
 {

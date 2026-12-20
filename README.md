@@ -10,14 +10,14 @@
 
 ## Features
 
-- Familiar API leaning on Vite
+- Familiar API leaning on [Vite](https://vite.dev)
 - Live reload with CSS injection
 - No "is the dev server running?" dance (unlike Vite)
 - No difference between dev and prod builds, except optimizations
 - `http`/`https`-agnostic ("just works")
 - Fixed-name bundles (`main.ts` produces `main.js`, without hash in the filename). Append a version query string yourself for cache busting, e.g. `main.js?v={{filemtime}}`, or opt into [`hash`](docs/options.md#hash)
-- Bundled first-party [plugins](#plugins): compile Tailwind CSS and Sass, access your site via LAN, generate favicons, copy static files
-- Automatic CSS and JS transpilation with [Lightning CSS](https://lightningcss.dev) and esbuild (sensible defaults, customizable via `.browserslistrc`)
+- Bundled first-party [plugins](#plugins): compile [Tailwind CSS](https://tailwindcss.com) and [Sass](https://sass-lang.com), access your site via LAN, generate favicons, copy static files
+- Automatic CSS and JS transpilation with [Lightning CSS](https://lightningcss.dev) and [esbuild](https://esbuild.github.io) (sensible defaults, customizable via [`.browserslistrc`](https://github.com/browserslist/browserslist#config-file))
 
 ## Quick start
 

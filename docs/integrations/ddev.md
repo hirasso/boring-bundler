@@ -1,6 +1,6 @@
 # DDEV
 
-The package ships a DDEV add-on with the wiring from [Inside a container](../recipes.md#inside-a-container). Install it after `ddev exec pnpm install`, and again after updating boring-bundler (`boring` warns when it's outdated):
+The package ships a [DDEV](https://ddev.com) [add-on](https://docs.ddev.com/en/stable/users/extend/additional-services/) with the wiring from [Inside a container](../recipes.md#inside-a-container). Install it after `ddev exec pnpm install`, and again after updating boring-bundler (`boring` warns when it's outdated):
 
 ```sh
 ddev add-on get node_modules/boring-bundler/integrations/ddev

@@ -1,6 +1,6 @@
 # Custom plugins
 
-Plain esbuild plugins. `setup` runs once per run, so one-off steps go there; `onStart`/`onEnd` run on every rebuild.
+Plain [esbuild plugins](https://esbuild.github.io/plugins/). `setup` runs once per run, so one-off steps go there; `onStart`/`onEnd` run on every rebuild.
 
 ```js
 import { writeFileSync } from 'node:fs';

@@ -54,15 +54,15 @@ Optional, Type: `number`, Default: random free port. Live reload server port. Wi
 
 ### `plugins`
 
-Optional, Type: `PluginOption[]`. [Bundled plugins](../README.md#plugins) and esbuild plugins. Falsy values are skipped, arrays flattened: `[command === 'build' && favicons(…)]` ([recipe](recipes.md#config-as-a-function)).
+Optional, Type: `PluginOption[]`. [Bundled plugins](../README.md#plugins) and [esbuild plugins](https://esbuild.github.io/plugins/). Falsy values are skipped, arrays flattened: `[command === 'build' && favicons(…)]` ([recipe](recipes.md#config-as-a-function)).
 
 ### `esbuild`
 
-Optional, Type: `esbuild.BuildOptions`. Extra esbuild options, merged last (`loader` and `define` are merged).
+Optional, Type: `esbuild.BuildOptions`. Extra [esbuild options](https://esbuild.github.io/api/#build), merged last (`loader` and `define` are merged).
 
 ### `postcss`
 
-Optional, Type: `AcceptedPlugin[]`. Postcss plugins. They run after the bundler plugins' ones (e.g. tailwindcss), but before Lightning CSS, which is always last. Without any postcss plugins, postcss is skipped.
+Optional, Type: `AcceptedPlugin[]`. [PostCSS](https://postcss.org) plugins. They run after the bundler plugins' ones (e.g. tailwindcss), but before Lightning CSS, which is always last. Without any postcss plugins, postcss is skipped.
 
 ### `lightningcss`
 
