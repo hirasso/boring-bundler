@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { FaviconOptions } from 'favilib';
 import type { BoringPlugin } from '../index.ts';
 import { importPeer } from '../peer.ts';
-import { getHashedName, isHashed } from '../hash.ts';
+import { getHashedName } from '../hash.ts';
 
 export type FaviconsOptions = {
   /** source image, e.g. an svg */
@@ -40,9 +40,9 @@ export function favicons(options: FaviconsOptions): BoringPlugin {
   let written: Promise<Record<string, string>> = Promise.resolve({});
   return {
     name: 'boring:favicons',
-    setup(build) {
+    setup(build, { hash }) {
       const outDir = build.initialOptions.outdir ?? '.';
-      const writing = writeFavicons(options, outDir, isHashed(build));
+      const writing = writeFavicons(options, outDir, hash);
       /** also handles a rejection before onEnd, which would crash the process */
       written = writing.catch(() => ({}));
       /** report errors on the first build only */

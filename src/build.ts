@@ -4,7 +4,7 @@ import { resolveToEsbuildTarget } from 'esbuild-plugin-browserslist';
 import { existsSync, globSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { styleText } from 'node:util';
-import { getContentHash, isHashed } from './hash.ts';
+import { getContentHash } from './hash.ts';
 import { isInside } from './paths.ts';
 import { styles } from './styles.ts';
 import type { BoringPlugin, Mode, PluginOption, UserConfig } from './index.ts';
@@ -72,9 +72,9 @@ export function getBuildOptions(
     plugins: [
       styles({ plugins, browsers, postcss: config.postcss, lightningcss: config.lightningcss }),
       /** esbuild rejects unknown keys like the bundler hooks */
-      ...plugins.flatMap(({ name, setup }) => (setup ? [{ name, setup }] : [])),
+      ...plugins.flatMap(({ name, setup }) => (setup ? [{ name, setup: (build: esbuild.PluginBuild) => setup(build, { hash }) }] : [])),
       /** before the reload plugin: the manifest must be up to date when browsers reload */
-      ...(hash ? [manifestPlugin(config.outDir, entryPoints, plugins)] : []),
+      ...(hash ? [manifestPlugin(config.outDir, entryPoints, plugins, isProduction)] : []),
       hintsPlugin(),
       ...internalPlugins,
     ],
@@ -125,19 +125,19 @@ function getExtensionHint({ text, location }: esbuild.Message) {
 }
 
 /**
- * Write `manifest.json` to `outDir`: entry name (`main.js`, `main.css`) → file, then the plugins' files. `?v=<content hash>` for fixed names
+ * Write `manifest.json` to `outDir`: entry name (`main.js`, `main.css`) → file, then the plugins' files as they return them.
+ * `?v=<content hash>` for entries with fixed names (dev builds)
  */
-function manifestPlugin(outDir: string, entryFiles: string[], plugins: BoringPlugin[]): esbuild.Plugin {
+function manifestPlugin(outDir: string, entryFiles: string[], plugins: BoringPlugin[], isProduction: boolean): esbuild.Plugin {
   /** dynamic-import chunks have an `entryPoint` too */
   const entryPoints = new Set(entryFiles.map((file) => resolve(file)));
   return {
     name: 'boring:manifest',
     setup(build) {
       build.initialOptions.metafile = true;
-      const hashed = isHashed(build);
-      /** `file` relative to `outDir` */
+      /** entry `file` relative to `outDir` */
       const getFile = (file: string) =>
-        hashed ? file : `${file}?v=${getContentHash(readFileSync(join(outDir, file)))}`;
+        isProduction ? file : `${file}?v=${getContentHash(readFileSync(join(outDir, file)))}`;
 
       build.onEnd(async (result) => {
         if (!result.metafile) return;
@@ -149,7 +149,7 @@ function manifestPlugin(outDir: string, entryFiles: string[], plugins: BoringPlu
           manifest[`${name}${extname(output)}`] = getFile(basename(output));
           if (cssBundle) manifest[`${name}.css`] = getFile(basename(cssBundle));
         }
-        for (const [name, file] of pluginFiles.flatMap((files) => Object.entries(files))) manifest[name] = getFile(file);
+        Object.assign(manifest, ...pluginFiles);
         writeFileSync(join(outDir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
       });
     },

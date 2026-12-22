@@ -10,7 +10,7 @@ export { watch } from './watch.ts';
 export { defineConfig, loadConfig } from './config.ts';
 export type { ConfigEnv, UserConfigExport } from './config.ts';
 export { copy } from './plugins/copy.ts';
-export type { CopyEntry } from './plugins/copy.ts';
+export type { CopyEntry, CopyOptions } from './plugins/copy.ts';
 export { favicons } from './plugins/favicons.ts';
 export type { FaviconsOptions } from './plugins/favicons.ts';
 export { lan } from './plugins/lan.ts';
@@ -32,10 +32,16 @@ export type DevServerEnv = {
   addReloadClient: (req: http.IncomingMessage, res: http.ServerResponse) => void;
 };
 
+/** Passed to `setup` besides esbuild's `build` */
+export type SetupEnv = {
+  /** the config's `hash`: plugins hash the names of the files they write, in dev builds too */
+  hash: boolean;
+};
+
 /** An esbuild plugin (`setup` runs once per run), optionally with bundler hooks */
 export type BoringPlugin = {
   name: string;
-  setup?: (build: esbuild.PluginBuild) => void | Promise<void>;
+  setup?: (build: esbuild.PluginBuild, env: SetupEnv) => void | Promise<void>;
   /** postcss plugins, run before the config's `postcss` ones */
   postcss?: () => AcceptedPlugin[] | Promise<AcceptedPlugin[]>;
   /** compile stylesheets matching `filter` to CSS, before postcss and Lightning CSS */
@@ -45,7 +51,7 @@ export type BoringPlugin = {
   };
   /** a proxy for `url` */
   devServer?: (env: DevServerEnv) => Promise<DevServer>;
-  /** with `hash`: files to list in `manifest.json`, name → file, both relative to `outDir`. Called after every build */
+  /** with `hash`: files to list in `manifest.json`, name → file (listed as is), both relative to `outDir`. Called after every build */
   manifest?: () => Record<string, string> | Promise<Record<string, string>>;
   /** what the plugin uses outside of imports (e.g. `copy()` sources), for `knipConfig()`. `files`: globs from the cwd */
   uses?: () => PluginUses;

@@ -33,7 +33,7 @@ Read the matching doc before writing config. Don't guess options: if it's not do
 - [docs/plugins/tailwindcss.md](docs/plugins/tailwindcss.md): Tailwind CSS
 - [docs/plugins/sass.md](docs/plugins/sass.md): Sass/SCSS, options
 - [docs/plugins/lan.md](docs/plugins/lan.md): access from phones/LAN, options `proxy`, `port`, `accessUrl`
-- [docs/plugins/copy.md](docs/plugins/copy.md): copy static files, options `src`, `dest`
+- [docs/plugins/copy.md](docs/plugins/copy.md): copy static files, options `entries` (`src`, `dest`), `preserveFileNames`
 - [docs/plugins/favicons.md](docs/plugins/favicons.md): options `src`, `name`, `shortName`, `dest`, `copyIcoTo`, `favilib`
 - [docs/plugins/custom-plugins.md](docs/plugins/custom-plugins.md): esbuild plugins, bundler hooks `postcss()`, `stylesheet`, `devServer()`, `manifest()`, `uses()`
 

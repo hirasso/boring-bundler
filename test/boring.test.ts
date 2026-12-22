@@ -1,6 +1,6 @@
 import { test, before, after, mock } from 'node:test';
 import assert from 'node:assert/strict';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, utimesSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, lstatSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync, existsSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createServer, type Server } from 'node:http';
@@ -752,7 +752,7 @@ test('watch: a failing start stops the servers already running', async () => {
   server.close();
 });
 
-test('copy(): folders, files and globs below their base', async () => {
+test('copy(): folders, files and globs below their base, real files from symlinked packages (pnpm)', async () => {
   writeFiles({
     'static/logo.svg': '<svg/>',
     'static/sub/a.txt': 'a',
@@ -760,24 +760,32 @@ test('copy(): folders, files and globs below their base', async () => {
     'vendor-lib/plugins/p/p.js': '2',
     'vendor-lib/README.md': 'x',
   });
+  rmSync(join(dir, 'node_modules/linked-lib'), { force: true });
+  symlinkSync(join(dir, 'vendor-lib'), join(dir, 'node_modules/linked-lib'));
   await build({
     input: 'src/main.js',
     outDir: 'dist/copy',
     plugins: [
-      copy([
-        { src: 'static', dest: 'static' },
-        { src: 'vendor-lib/**/*.js', dest: 'static/lib' },
-        { src: 'static/logo.svg', dest: '.' },
-      ]),
+      copy({
+        entries: [
+          { src: 'static', dest: 'static' },
+          { src: 'vendor-lib/**/*.js', dest: 'static/lib' },
+          { src: 'static/logo.svg', dest: '.' },
+          { src: 'node_modules/linked-lib/**/*.js', dest: 'linked' },
+        ],
+      }),
     ],
     esbuild: { logLevel: 'silent' },
   });
   for (const file of ['static/logo.svg', 'static/sub/a.txt', 'static/lib/lib.js', 'static/lib/plugins/p/p.js', 'logo.svg']) {
     assert.ok(existsSync(join(dir, 'dist/copy', file)), file);
   }
+  for (const file of ['linked/lib.js', 'linked/plugins/p/p.js']) {
+    assert.ok(!lstatSync(join(dir, 'dist/copy', file)).isSymbolicLink(), file);
+  }
   assert.ok(!existsSync(join(dir, 'dist/copy/static/lib/README.md')));
   await assert.rejects(
-    build({ input: 'src/main.js', outDir: 'dist/copy', plugins: [copy([{ src: 'nope/*', dest: '.' }])], esbuild: { logLevel: 'silent' } }),
+    build({ input: 'src/main.js', outDir: 'dist/copy', plugins: [copy({ entries: [{ src: 'nope/*', dest: '.' }] })], esbuild: { logLevel: 'silent' } }),
     /nothing found for nope/,
   );
 });
@@ -816,19 +824,26 @@ test('favicons(): icons, manifest, favicon.ico in another folder', async () => {
   );
 });
 
-test('hash: favicons() hashes its files and lists them in the manifest, copy() keeps names', async () => {
+test('hash: copy() and favicons() hash their files, also in dev builds, and list them in the manifest', async () => {
   writeFiles({
     'static/logo.svg': '<svg/>',
+    'static/sub/a.txt': 'a',
+    'robots.txt': 'User-agent: *',
     'icon.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="blue"/></svg>',
   });
-  const plugins = [copy([{ src: 'static', dest: 'static' }]), favicons({ src: 'icon.svg', name: 'Site', copyIcoTo: 'public-hash' })];
+  const plugins = [
+    copy({ entries: [{ src: 'static', dest: 'static' }] }),
+    copy({ entries: [{ src: 'robots.txt', dest: '.' }], preserveFileNames: true }),
+    favicons({ src: 'icon.svg', name: 'Site', copyIcoTo: 'public-hash' }),
+  ];
   const config = { input: 'src/main.js', outDir: 'dist/hash-plugins', hash: true, plugins, esbuild: { logLevel: 'silent' } } as const;
   await build(config);
   const manifest: Record<string, string> = JSON.parse(read('dist/hash-plugins/manifest.json'));
   assert.match(manifest['favicons/favicon.ico']!, /^favicons\/favicon-[0-9a-f]{8}\.ico$/);
-  for (const file of Object.values(manifest)) assert.ok(existsSync(join(dir, 'dist/hash-plugins', file)), file);
-  assert.ok(existsSync(join(dir, 'dist/hash-plugins/static/logo.svg')));
-  assert.ok(!Object.keys(manifest).some((name) => name.startsWith('static/')));
+  for (const file of Object.values(manifest)) assert.ok(existsSync(join(dir, 'dist/hash-plugins', file.split('?')[0]!)), file);
+  assert.match(manifest['static/logo.svg']!, /^static\/logo-[0-9a-f]{8}\.svg$/);
+  assert.match(manifest['static/sub/a.txt']!, /^static\/sub\/a-[0-9a-f]{8}\.txt$/);
+  assert.match(manifest['robots.txt']!, /^robots\.txt\?v=[0-9a-f]{8}$/);
   assert.ok(existsSync(join(dir, 'public-hash/favicon.ico')), 'fixed name in `copyIcoTo`');
 
   const webmanifest = JSON.parse(read(`dist/hash-plugins/${manifest['favicons/manifest.webmanifest']}`));
@@ -837,7 +852,10 @@ test('hash: favicons() hashes its files and lists them in the manifest, copy() k
 
   await esbuild.build(getBuildOptions(config, 'development'));
   const dev: Record<string, string> = JSON.parse(read('dist/hash-plugins/manifest.json'));
-  assert.match(dev['favicons/favicon.svg']!, /^favicons\/favicon\.svg\?v=[0-9a-f]{8}$/);
+  const { 'main.js': main, ...devPluginFiles } = dev;
+  const { 'main.js': _, ...pluginFiles } = manifest;
+  assert.match(main!, /^main\.js\?v=[0-9a-f]{8}$/);
+  assert.deepEqual(devPluginFiles, pluginFiles, 'plugin files: same names as in production');
 });
 
 test('copy() and favicons() write to the cwd without outdir', async () => {
@@ -847,9 +865,9 @@ test('copy() and favicons() write to the cwd without outdir', async () => {
   });
   const onEnd: Parameters<PluginBuild['onEnd']>[0][] = [];
   const fakeBuild = { initialOptions: {}, onEnd: (callback) => onEnd.push(callback) } as Partial<PluginBuild> as PluginBuild;
-  await copy([{ src: 'static/logo.svg', dest: 'copied' }]).setup!(fakeBuild);
+  await copy({ entries: [{ src: 'static/logo.svg', dest: 'copied' }] }).setup!(fakeBuild, { hash: false });
   assert.ok(existsSync(join(dir, 'copied/logo.svg')));
-  await favicons({ src: 'icon.svg', name: 'Site', dest: 'fav-cwd', favilib: { icons: { yandex: true } } }).setup!(fakeBuild);
+  await favicons({ src: 'icon.svg', name: 'Site', dest: 'fav-cwd', favilib: { icons: { yandex: true } } }).setup!(fakeBuild, { hash: false });
   const result = {} as BuildResult;
   await onEnd[0]!(result);
   assert.equal(JSON.parse(read('fav-cwd/manifest.webmanifest')).short_name, 'Site');
@@ -868,9 +886,9 @@ test('knipConfig(): entries from the config and local copy() sources, copy() pac
       "  input: ['src/*.js', 'src/style.scss'],",
       "  outDir: 'dist/knip',",
       '  plugins: [',
-      "    copy([{ src: 'node_modules/lazysizes/**/*.js', dest: 'vendor' }, { src: 'static', dest: 'static' }]),",
-      "    [false, copy([{ src: './node_modules/@scope/pkg', dest: 'pkg' }, { src: 'node_modules/lazysizes/plugins', dest: 'p' }])],",
-      "    copy([{ src: 'static/logo.svg', dest: '.' }, { src: 'img/**/*.png', dest: 'img' }, { src: 'static', dest: 'again' }]),",
+      "    copy({ entries: [{ src: 'node_modules/lazysizes/**/*.js', dest: 'vendor' }, { src: 'static', dest: 'static' }] }),",
+      "    [false, copy({ entries: [{ src: './node_modules/@scope/pkg', dest: 'pkg' }, { src: 'node_modules/lazysizes/plugins', dest: 'p' }] })],",
+      "    copy({ entries: [{ src: 'static/logo.svg', dest: '.' }, { src: 'img/**/*.png', dest: 'img' }, { src: 'static', dest: 'again' }] }),",
       "    { name: 'other' },",
       '  ],',
       '};',
@@ -886,7 +904,7 @@ test('knipConfig(): entries from the config and local copy() sources, copy() pac
     assert.deepEqual((await knipConfig({ compilers: undefined })()).compilers, undefined);
     /** the config's `copy()` is a bundled copy, not covered */
     const entries = [{ src: './node_modules/@scope/pkg/*.js', dest: '.' }, { src: 'node_modules/a', dest: '.' }, { src: 'static', dest: '.' }];
-    assert.deepEqual(copy(entries).uses!(), { packages: ['@scope/pkg', 'a'], files: ['static/**'] });
+    assert.deepEqual(copy({ entries }).uses!(), { packages: ['@scope/pkg', 'a'], files: ['static/**'] });
   } finally {
     rmSync(join(dir, 'boring.config.ts'));
   }

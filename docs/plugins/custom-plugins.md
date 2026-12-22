@@ -1,6 +1,6 @@
 # Custom plugins
 
-Plain [esbuild plugins](https://esbuild.github.io/plugins/). `setup` runs once per run, so one-off steps go there; `onStart`/`onEnd` run on every rebuild.
+Plain [esbuild plugins](https://esbuild.github.io/plugins/). `setup` runs once per run, so one-off steps go there; `onStart`/`onEnd` run on every rebuild. Its second argument is `{ hash }`, the config's [`hash`](../options.md#hash): plugins that write files hash their names then, in dev builds too, and list them via [`manifest()`](#manifest).
 
 ```js
 import { writeFileSync } from 'node:fs';
@@ -34,7 +34,7 @@ Starts a server in watch mode, e.g. a proxy like [`lan()`](lan.md). Returns `{ s
 
 ### `manifest()`
 
-With [`hash`](../options.md#hash): returns files to list in `manifest.json`, `{ name: file }`, both relative to `outDir`, e.g. `{ 'img/logo.svg': 'img/logo-<hash>.svg' }`. Called after every build, may be async. In dev builds (fixed names) the bundler appends `?v=<content hash>`.
+With [`hash`](../options.md#hash): returns files to list in `manifest.json`, `{ name: file }`, both relative to `outDir`, e.g. `{ 'img/logo.svg': 'img/logo-<hash>.svg' }`. Listed as returned, also in dev builds: files with fixed names need their own `?v=<content hash>`. Called after every build, may be async.
 
 ### `uses()`
 
