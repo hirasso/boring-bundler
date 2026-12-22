@@ -17,6 +17,7 @@ Read the matching doc before writing config. Don't guess options: if it's not do
   - On the host: Herd, MAMP, Valet
   - Inside a container: DDEV, devcontainers, Docker (`reloadPort`, exposed ports, `accessUrl`)
   - Loading bundles on the server: WordPress enqueue, Laravel Blade, `filemtime` vs `manifest.json`
+  - Keeping old assets on the server: version skew, stale HTML (page caches, open tabs) vs deleted builds, wp-sync-deploy `keepSuperseded`, rsync protect filter
   - Classic scripts: `format: 'iife'`, no `type="module"`
   - Path aliases: `tsconfig.json` `paths` (`@/…`)
   - Config as a function: `command` / `mode`

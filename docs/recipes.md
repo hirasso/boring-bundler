@@ -70,6 +70,35 @@ Laravel (Blade):
 <script type="module" src="{{ asset('build/' . $manifest['main.js']) }}"></script>
 ```
 
+## Keeping old assets on the server
+
+After a deploy, some visitors could still get the old HTML: from a page cache (e.g. WP Super Cache), from the browser's back/forward cache, or in a tab they opened before the deploy. That old HTML would still point to the previous build's files. If the deploy deleted those files (e.g. with `rsync --delete`), the page would load without its JS and CSS. This is known as version skew.
+
+This also happens without [`hash`](options.md#hash), because chunks always have a hash in their name: an old `main.js` from the browser cache would still try to load `chunk-<old hash>.js`.
+
+Keeping old builds in your local `outDir` doesn't fix this, because the next deploy might come from somewhere that doesn't have them: a CI build, a fresh worktree or a colleague's machine. Keep the old files on the server for a while instead.
+
+[wp-sync-deploy](https://github.com/hirasso/wp-sync-deploy#keep-superseded-build-files) (5.4+):
+
+```php
+production: new Remote(
+    // ...
+    keepSuperseded: [
+        new KeepSuperseded(path: 'web/app/themes/my-theme/build', days: 7),
+    ],
+),
+```
+
+With other rsync deploys, protect the build folder from `--delete` (the path is relative to the folder you sync):
+
+```sh
+rsync -a --delete --filter='P /web/app/themes/my-theme/build/**' ./ server:site/
+```
+
+Then delete old files once nobody needs them anymore, e.g. after a week. Count that week from the deploy that replaced a file, not from the file's modification time: if you didn't deploy for a month, the previous build's files are a month old, but stale pages might still need them.
+
+If you deploy with `git pull` and commit the build folder, the pull deletes the old files too. Purging the page cache on every deploy helps with cached pages, but not with tabs that are already open.
+
 ## Classic scripts
 
 For pages that load the bundles without `type="module"`.
