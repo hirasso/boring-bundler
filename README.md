@@ -1,8 +1,11 @@
 # boring-bundler
 
-[![Latest Version on npm](https://img.shields.io/npm/v/boring-bundler.svg?color=3ef09d)](https://www.npmjs.com/package/boring-bundler)
-[![Test Status](https://img.shields.io/github/actions/workflow/status/hirasso/boring-bundler/tests.yml?label=tests&color=3ef09d)](https://github.com/hirasso/boring-bundler/actions/workflows/tests.yml)
-[![Test Coverage](https://img.shields.io/badge/coverage-100%25-3ef09d)](https://github.com/hirasso/boring-bundler/actions/workflows/tests.yml)
+[![Latest Version on npm](https://img.shields.io/npm/v/boring-bundler.svg)](https://www.npmjs.com/package/boring-bundler)
+[![Test Status](https://img.shields.io/github/actions/workflow/status/hirasso/boring-bundler/tests.yml?label=tests)](https://github.com/hirasso/boring-bundler/actions/workflows/tests.yml)
+[![Test Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen)](https://github.com/hirasso/boring-bundler/actions/workflows/tests.yml)
+
+> [!WARNING]
+> boring-bundler is still in `0.x`. Breaking changes are released as minor version bumps (e.g. `0.11.0` → `0.12.0`), so check the [changelog](CHANGELOG.md) before updating.
 
 "No BS" bundler for sites whose HTML comes from a server. Fixed-name bundles, live reload with CSS injection, LAN proxy for phone access.
 
