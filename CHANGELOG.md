@@ -1,5 +1,18 @@
 # boring-bundler
 
+## 0.12.0
+
+### Minor Changes
+
+- 178cdd9: `copy()` now lists its files in `manifest.json` with `hash`: `"static/foo.js": "static/foo.js?v=<content hash>"`, file names stay as they are (#49)
+  
+  - `favicons()` now hashes its files in dev builds too, so dev and production use the same names
+  - Custom plugins: `setup` now gets `{ hash }` as its second argument. `manifest()` files are now listed as returned, also in dev builds (no `?v=` appended)
+
+### Patch Changes
+
+- c678d06: New recipe "Keeping old assets on the server": keep superseded build files on the server for a while, so stale HTML from page caches or open tabs doesn't 404 (#47)
+
 ## 0.11.0
 
 ### Minor Changes
