@@ -540,6 +540,70 @@ test('tailwindcss() scans @source templates', async () => {
   assert.match(read('dist/tw/tw.css'), /\.grid-cols-7/);
 });
 
+test('tailwindcss() without tailwindcss in the project falls back to @tailwindcss/postcss', async () => {
+  const outside = mkdtempSync(join(os.tmpdir(), 'boring-tw-'));
+  process.chdir(outside);
+  try {
+    const [plugin] = await tailwindcss().postcss!();
+    assert.equal((plugin as { postcssPlugin?: string }).postcssPlugin, '@tailwindcss/postcss');
+  } finally {
+    process.chdir(dir);
+    rmSync(outside, { recursive: true });
+  }
+});
+
+/**
+ * Run `callback` in `tw3/`, a package with Tailwind v3
+ */
+async function inTailwind3(callback: () => Promise<void>) {
+  writeFiles({
+    'tw3/tailwind.config.ts': "export default { content: ['./templates/**/*.php'], future: { hoverOnlyWhenSupported: true } };\n",
+    'tw3/src/app.css': '@tailwind base;\n@tailwind components;\n@tailwind utilities;\n',
+    'tw3/src/second.css': '.button { @apply flex hover:underline; }\n',
+    'tw3/templates/nested/index.php': '<div class="grid-cols-7 hover:underline"></div>\n',
+  });
+  mkdirSync(join(dir, 'tw3/node_modules'), { recursive: true });
+  symlinkSync(join(root, 'node_modules/tailwindcss-v3'), join(dir, 'tw3/node_modules/tailwindcss'));
+  process.chdir(join(dir, 'tw3'));
+  try {
+    await callback();
+  } finally {
+    process.chdir(dir);
+    rmSync(join(dir, 'tw3'), { recursive: true });
+  }
+}
+
+test('tailwindcss() with v3: tailwind.config.*, @apply in a separate stylesheet, output through Lightning CSS', async () => {
+  await inTailwind3(async () => {
+    await build({ input: 'src/*.css', outDir: 'dist', plugins: [tailwindcss()], esbuild: { logLevel: 'silent' } });
+    const app = read('tw3/dist/app.css');
+    assert.match(app, /box-sizing:border-box/);
+    assert.match(app, /--tw-ring-color/);
+    assert.match(app, /\.grid-cols-7/);
+    assert.match(app, /@media ?\(hover:hover\) ?and \(pointer:fine\)/);
+    const second = read('tw3/dist/second.css');
+    assert.match(second, /\.button\{display:flex\}/);
+    assert.match(second, /@media ?\(hover:hover\) ?and \(pointer:fine\)\{\.button:hover\{/);
+  });
+});
+
+test('watch: tailwindcss() with v3 rebuilds on template edits', async () => {
+  await inTailwind3(async () => {
+    const watcher = await watch({ input: 'src/app.css', outDir: 'dist', plugins: [tailwindcss()], esbuild: { logLevel: 'silent' } });
+    try {
+      const sse = await listen(watcher.reloadUrl!);
+      /** esbuild polls for changes */
+      await new Promise((resolve) => setTimeout(resolve, 300));
+      writeFiles({ 'tw3/templates/nested/index.php': '<div class="grid-cols-9"></div>\n' });
+      await sse.waitFor(/^css /);
+      assert.match(read('tw3/dist/app.css'), /\.grid-cols-9/);
+      sse.close();
+    } finally {
+      await watcher.stop();
+    }
+  });
+});
+
 test('flat output for entries from different folders', async () => {
   writeFiles({ 'resources/js/front.js': 'console.log(1);\n', 'resources/css/front.css': '.a { color: red; }\n' });
   await build({ input: 'resources/{js,css}/*', outDir: 'dist/flat', esbuild: { logLevel: 'silent' } });

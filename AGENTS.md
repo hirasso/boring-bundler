@@ -30,7 +30,7 @@ Read the matching doc before writing config. Don't guess options: if it's not do
 
 ## Plugins
 
-- [docs/plugins/tailwindcss.md](docs/plugins/tailwindcss.md): Tailwind CSS
+- [docs/plugins/tailwindcss.md](docs/plugins/tailwindcss.md): Tailwind CSS v4 (`@tailwindcss/postcss`) or v3 (`tailwind.config.*`)
 - [docs/plugins/sass.md](docs/plugins/sass.md): Sass/SCSS, options
 - [docs/plugins/lan.md](docs/plugins/lan.md): access from phones/LAN, options `proxy`, `port`, `accessUrl`
 - [docs/plugins/copy.md](docs/plugins/copy.md): copy static files, entries (`src`, `dest`)

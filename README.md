@@ -57,7 +57,7 @@ boring dev --config path/to/boring.config.ts
 
 ## Plugins
 
-- [`tailwindcss()`](docs/plugins/tailwindcss.md): Tailwind CSS v4
+- [`tailwindcss()`](docs/plugins/tailwindcss.md): Tailwind CSS v4 or v3
 - [`sass(options)`](docs/plugins/sass.md): Sass (`.scss`, `.sass`)
 - [`lan(options)`](docs/plugins/lan.md): access the site from phones and other devices on the LAN
 - [`copy(entries)`](docs/plugins/copy.md): copy static files into `outDir`

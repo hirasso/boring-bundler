@@ -66,7 +66,7 @@
     "@tailwindcss/postcss": "^4.0.0",
     "favilib": "^1.0.5",
     "sass": "^1.80.0",
-    "tailwindcss": "^4.0.0"
+    "tailwindcss": "^3.4.0 || ^4.0.0"
   },
   "peerDependenciesMeta": {
     "@tailwindcss/postcss": {
@@ -93,6 +93,7 @@
     "oxlint-tsgolint": "^7.0.2009",
     "sass": "^1.108.0",
     "tailwindcss": "^4.3.3",
+    "tailwindcss-v3": "npm:tailwindcss@^3.4.19",
     "typescript": "^7.0.2"
   },
   "packageManager": "pnpm@12.4.2"
