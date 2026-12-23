@@ -14,3 +14,6 @@ pre-commit:
     - name: fallow
       glob: '*.{ts,js,mjs,json}'
       run: pnpm fallow --fail-on-issues --quiet
+    - name: test
+      glob: '*.{ts,md}'
+      run: pnpm test
