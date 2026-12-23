@@ -10,7 +10,7 @@ ddev restart
 - Live reload on port `35729`: `reloadPort: 35729`
 - `lan()` port `3000`, mapped to a random host port on all interfaces
 - Install warns about these ports (and the old `5173`) exposed in your own `.ddev` files, e.g. `web_extra_exposed_ports` from a previous setup: remove them
-- `ddev boring [args]`: runs `pnpm boring` in the web container, in the same folder as on the host, with `LAN_URL` (host LAN IP + mapped port). Stops a leftover watcher first
+- `ddev boring [args]`: runs `pnpm boring` in the web container, in the same folder as on the host, with `LAN_URL` (host LAN IP + mapped port)
 
 ```js
 export default defineConfig({

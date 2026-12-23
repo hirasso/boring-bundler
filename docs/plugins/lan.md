@@ -1,6 +1,6 @@
 # `lan(options)`
 
-Makes the site ([`url`](../options.md#url)) reachable from phones and other devices on the LAN in watch mode, via a small proxy (with a QR code). Site URLs in responses and redirects point to the proxy, `secure` is stripped from cookies, CSP headers are dropped. Live reload works through the proxy too.
+Makes the site ([`url`](../options.md#url)) reachable from phones and other devices on the LAN in watch mode, via a small proxy (with a QR code). `secure` is stripped from cookies, CSP headers are dropped. Live reload works through the proxy too.
 
 ```js
 lan({ proxy: 'http://localhost:60' });
@@ -20,4 +20,4 @@ Optional, Type: `number`, Default: `3000`. The port the proxy listens on. If it'
 
 Optional, Type: `string`, Default: detected LAN IP + `port`. The URL other devices open, printed with a QR code. Only for display.
 
-Inside containers (DDEV, Docker), the detected IP and port are wrong: pass in the host's LAN IP and the host port mapped to `port`, e.g. `http://192.168.1.5:32771` ([example](../recipes.md#inside-a-container)). Without it, `lan()` prints a warning there instead of the URL (detected via `/.dockerenv`, `/run/.containerenv` or a cgroup v1 `docker` entry).
+Inside containers (DDEV, Docker), the detected IP and port are wrong: pass in the host's LAN IP and the host port mapped to `port`, e.g. `http://192.168.1.5:32771` ([example](../recipes.md#inside-a-container)). Without it, `lan()` prints a warning there instead of the URL.

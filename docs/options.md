@@ -33,7 +33,7 @@ Optional, Type: `boolean`, Default: `false`. Content hash in entry file names, f
 | `false` | `main.js` | `main.js` + your own version string, e.g. `?v={{filemtime}}` |
 | `true` | `main-<hash>.js` | the URL from `manifest.json`: `"main.js": "main-<hash>.js"` |
 
-Entries keep fixed names in dev builds (CSS injection needs them), their manifest has `"main.js": "main.js?v=<content hash>"`. A CSS bundle imported by a JS entry is listed as `<entry>.css`. [`copy()`](plugins/copy.md) and [`favicons()`](plugins/favicons.md) hash their files too, in dev builds as well, and list them by their path in `outDir`: `"static/foo.js": "static/foo-<hash>.js"`. Read `outDir/manifest.json` on the server, e.g.:
+Entries keep fixed names in dev builds, their manifest has `"main.js": "main.js?v=<content hash>"`. A CSS bundle imported by a JS entry is listed as `<entry>.css`. [`copy()`](plugins/copy.md) and [`favicons()`](plugins/favicons.md) hash their files too, in dev builds as well, and list them by their path in `outDir`: `"static/foo.js": "static/foo-<hash>.js"`. Read `outDir/manifest.json` on the server, e.g.:
 
 ```php
 $manifest = json_decode(file_get_contents(__DIR__ . '/build/manifest.json'), true);
@@ -62,7 +62,7 @@ Optional, Type: `esbuild.BuildOptions`. Extra [esbuild options](https://esbuild.
 
 ### `postcss`
 
-Optional, Type: `AcceptedPlugin[]`. [PostCSS](https://postcss.org) plugins. They run after the bundler plugins' ones (e.g. tailwindcss), but before Lightning CSS, which is always last. Without any postcss plugins, postcss is skipped.
+Optional, Type: `AcceptedPlugin[]`. [PostCSS](https://postcss.org) plugins. They run after the bundler plugins' ones (e.g. tailwindcss), but before Lightning CSS, which is always last.
 
 ### `lightningcss`
 
@@ -72,4 +72,4 @@ Optional, Type: `object`. [Lightning CSS transform options](https://lightningcss
 
 Bundled code gets `process.env.NODE_ENV` and `import.meta.env.MODE`, `.DEV`, `.PROD`, like in [Vite](https://vite.dev/guide/env-and-mode). Packages resolve via the `development` or `production` [export condition](https://nodejs.org/api/packages.html#community-conditions-definitions), depending on the mode.
 
-Live reload needs at least one JS bundle on the page: dev builds prepend the client to every JS file.
+Live reload needs at least one JS bundle on the page.

@@ -16,7 +16,7 @@
 - Familiar API leaning on [Vite](https://vite.dev)
 - Live reload with CSS injection
 - No "is the dev server running?" dance (unlike Vite)
-- No difference between dev and prod builds, except optimizations
+- No difference between dev and prod builds, except optimizations (and entry names with [`hash`](docs/options.md#hash))
 - `http`/`https`-agnostic ("just works")
 - Fixed-name bundles (`main.ts` produces `main.js`, without hash in the filename). Append a version query string yourself for cache busting, e.g. `main.js?v={{filemtime}}`, or opt into [`hash`](docs/options.md#hash)
 - Bundled first-party [plugins](#plugins): compile [Tailwind CSS](https://tailwindcss.com) and [Sass](https://sass-lang.com), access your site via LAN, generate favicons, copy static files
