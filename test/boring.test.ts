@@ -766,14 +766,12 @@ test('copy(): folders, files and globs below their base, real files from symlink
     input: 'src/main.js',
     outDir: 'dist/copy',
     plugins: [
-      copy({
-        entries: [
-          { src: 'static', dest: 'static' },
-          { src: 'vendor-lib/**/*.js', dest: 'static/lib' },
-          { src: 'static/logo.svg', dest: '.' },
-          { src: 'node_modules/linked-lib/**/*.js', dest: 'linked' },
-        ],
-      }),
+      copy([
+        { src: 'static', dest: 'static' },
+        { src: 'vendor-lib/**/*.js', dest: 'static/lib' },
+        { src: 'static/logo.svg', dest: '.' },
+        { src: 'node_modules/linked-lib/**/*.js', dest: 'linked' },
+      ]),
     ],
     esbuild: { logLevel: 'silent' },
   });
@@ -785,7 +783,7 @@ test('copy(): folders, files and globs below their base, real files from symlink
   }
   assert.ok(!existsSync(join(dir, 'dist/copy/static/lib/README.md')));
   await assert.rejects(
-    build({ input: 'src/main.js', outDir: 'dist/copy', plugins: [copy({ entries: [{ src: 'nope/*', dest: '.' }] })], esbuild: { logLevel: 'silent' } }),
+    build({ input: 'src/main.js', outDir: 'dist/copy', plugins: [copy([{ src: 'nope/*', dest: '.' }])], esbuild: { logLevel: 'silent' } }),
     /nothing found for nope/,
   );
 });
@@ -824,7 +822,7 @@ test('favicons(): icons, manifest, favicon.ico in another folder', async () => {
   );
 });
 
-test('hash: copy() and favicons() hash their files, also in dev builds, and list them in the manifest', async () => {
+test('hash: copy() lists its files with ?v=, favicons() hashes them, also in dev builds', async () => {
   writeFiles({
     'static/logo.svg': '<svg/>',
     'static/sub/a.txt': 'a',
@@ -832,8 +830,10 @@ test('hash: copy() and favicons() hash their files, also in dev builds, and list
     'icon.svg': '<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64"><rect width="64" height="64" fill="blue"/></svg>',
   });
   const plugins = [
-    copy({ entries: [{ src: 'static', dest: 'static' }] }),
-    copy({ entries: [{ src: 'robots.txt', dest: '.' }], preserveFileNames: true }),
+    copy([
+      { src: 'static', dest: 'static' },
+      { src: 'robots.txt', dest: '.' },
+    ]),
     favicons({ src: 'icon.svg', name: 'Site', copyIcoTo: 'public-hash' }),
   ];
   const config = { input: 'src/main.js', outDir: 'dist/hash-plugins', hash: true, plugins, esbuild: { logLevel: 'silent' } } as const;
@@ -841,8 +841,8 @@ test('hash: copy() and favicons() hash their files, also in dev builds, and list
   const manifest: Record<string, string> = JSON.parse(read('dist/hash-plugins/manifest.json'));
   assert.match(manifest['favicons/favicon.ico']!, /^favicons\/favicon-[0-9a-f]{8}\.ico$/);
   for (const file of Object.values(manifest)) assert.ok(existsSync(join(dir, 'dist/hash-plugins', file.split('?')[0]!)), file);
-  assert.match(manifest['static/logo.svg']!, /^static\/logo-[0-9a-f]{8}\.svg$/);
-  assert.match(manifest['static/sub/a.txt']!, /^static\/sub\/a-[0-9a-f]{8}\.txt$/);
+  assert.match(manifest['static/logo.svg']!, /^static\/logo\.svg\?v=[0-9a-f]{8}$/);
+  assert.match(manifest['static/sub/a.txt']!, /^static\/sub\/a\.txt\?v=[0-9a-f]{8}$/);
   assert.match(manifest['robots.txt']!, /^robots\.txt\?v=[0-9a-f]{8}$/);
   assert.ok(existsSync(join(dir, 'public-hash/favicon.ico')), 'fixed name in `copyIcoTo`');
 
@@ -865,7 +865,7 @@ test('copy() and favicons() write to the cwd without outdir', async () => {
   });
   const onEnd: Parameters<PluginBuild['onEnd']>[0][] = [];
   const fakeBuild = { initialOptions: {}, onEnd: (callback) => onEnd.push(callback) } as Partial<PluginBuild> as PluginBuild;
-  await copy({ entries: [{ src: 'static/logo.svg', dest: 'copied' }] }).setup!(fakeBuild, { hash: false });
+  await copy([{ src: 'static/logo.svg', dest: 'copied' }]).setup!(fakeBuild, { hash: false });
   assert.ok(existsSync(join(dir, 'copied/logo.svg')));
   await favicons({ src: 'icon.svg', name: 'Site', dest: 'fav-cwd', favilib: { icons: { yandex: true } } }).setup!(fakeBuild, { hash: false });
   const result = {} as BuildResult;
@@ -886,9 +886,9 @@ test('knipConfig(): entries from the config and local copy() sources, copy() pac
       "  input: ['src/*.js', 'src/style.scss'],",
       "  outDir: 'dist/knip',",
       '  plugins: [',
-      "    copy({ entries: [{ src: 'node_modules/lazysizes/**/*.js', dest: 'vendor' }, { src: 'static', dest: 'static' }] }),",
-      "    [false, copy({ entries: [{ src: './node_modules/@scope/pkg', dest: 'pkg' }, { src: 'node_modules/lazysizes/plugins', dest: 'p' }] })],",
-      "    copy({ entries: [{ src: 'static/logo.svg', dest: '.' }, { src: 'img/**/*.png', dest: 'img' }, { src: 'static', dest: 'again' }] }),",
+      "    copy([{ src: 'node_modules/lazysizes/**/*.js', dest: 'vendor' }, { src: 'static', dest: 'static' }]),",
+      "    [false, copy([{ src: './node_modules/@scope/pkg', dest: 'pkg' }, { src: 'node_modules/lazysizes/plugins', dest: 'p' }])],",
+      "    copy([{ src: 'static/logo.svg', dest: '.' }, { src: 'img/**/*.png', dest: 'img' }, { src: 'static', dest: 'again' }]),",
       "    { name: 'other' },",
       '  ],',
       '};',
@@ -904,7 +904,7 @@ test('knipConfig(): entries from the config and local copy() sources, copy() pac
     assert.deepEqual((await knipConfig({ compilers: undefined })()).compilers, undefined);
     /** the config's `copy()` is a bundled copy, not covered */
     const entries = [{ src: './node_modules/@scope/pkg/*.js', dest: '.' }, { src: 'node_modules/a', dest: '.' }, { src: 'static', dest: '.' }];
-    assert.deepEqual(copy({ entries }).uses!(), { packages: ['@scope/pkg', 'a'], files: ['static/**'] });
+    assert.deepEqual(copy(entries).uses!(), { packages: ['@scope/pkg', 'a'], files: ['static/**'] });
   } finally {
     rmSync(join(dir, 'boring.config.ts'));
   }

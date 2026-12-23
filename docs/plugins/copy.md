@@ -1,40 +1,32 @@
-# `copy(options)`
+# `copy(entries)`
 
 Copies files into `outDir`: once on `boring build`, once when `boring dev` starts.
 
 `boring dev` doesn't copy new or changed files: restart it to pick them up.
 
-With [`hash`](../options.md#hash), each copied file gets a content hash added to its file name. `manifest.json` lists each file by its path in `outDir`: `"static/foo.js": "static/foo-<hash>.js"`.
+Copied files keep their names, also with [`hash`](../options.md#hash): fixed URLs (`robots.txt`, a service worker) and references between copied files (a library loading its plugins, CSS with `url()`) keep working. With `hash`, `manifest.json` lists each file by its path in `outDir`, with a content hash as query string: `"static/foo.js": "static/foo.js?v=<content hash>"`. Assets that need a hashed file name go through the bundle instead (imported from JS or CSS).
+
+The following example copies a folder, a library from `node_modules` and a single file:
 
 ```js
-copy({
-  entries: [
-    /** a folder: its contents */
-    { src: 'resources/static', dest: 'static' },
-    /** a glob: paths below its static part are kept, here `static/lazysizes/plugins/…` */
-    { src: 'node_modules/lazysizes/**/*.js', dest: 'static/lazysizes' },
-  ],
-});
-```
-
-Files that need their file names, also with `hash`, go into a separate `copy()` with `preserveFileNames`:
-
-```js
-copy({
-  entries: [{ src: 'resources/robots.txt', dest: '.' }],
-  preserveFileNames: true,
-});
+copy([
+  /** a folder: its contents */
+  { src: 'resources/static', dest: 'static' },
+  /** a glob: paths below its static part are kept, here `static/lazysizes/plugins/…` */
+  { src: 'node_modules/lazysizes/**/*.js', dest: 'static/lazysizes' },
+  /** a file */
+  { src: 'resources/robots.txt', dest: '.' },
+]);
 ```
 
 ## Options
 
-### `entries`
+An array of entries:
 
-Required, Type: `{ src: string, dest: string }[]`.
+### `src`
 
-- `src`: folder (copies its contents), file or glob. A `src` without matches stops the build
-- `dest`: folder in `outDir`
+Required, Type: `string`. Folder (copies its contents), file or glob. A `src` without matches stops the build.
 
-### `preserveFileNames`
+### `dest`
 
-Optional, Type: `boolean`, Default: `false`. Keep the file names as they are, also with `hash`, for files requested by a fixed URL (`robots.txt`, a service worker) or by other copied files (a library loading its plugins, CSS with `url()`). `manifest.json` lists them with a content hash as query string: `"robots.txt": "robots.txt?v=<content hash>"`.
+Required, Type: `string`. Folder in `outDir`.

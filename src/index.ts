@@ -10,7 +10,7 @@ export { watch } from './watch.ts';
 export { defineConfig, loadConfig } from './config.ts';
 export type { ConfigEnv, UserConfigExport } from './config.ts';
 export { copy } from './plugins/copy.ts';
-export type { CopyEntry, CopyOptions } from './plugins/copy.ts';
+export type { CopyEntry } from './plugins/copy.ts';
 export { favicons } from './plugins/favicons.ts';
 export type { FaviconsOptions } from './plugins/favicons.ts';
 export { lan } from './plugins/lan.ts';

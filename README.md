@@ -60,7 +60,7 @@ boring dev --config path/to/boring.config.ts
 - [`tailwindcss()`](docs/plugins/tailwindcss.md): Tailwind CSS v4
 - [`sass(options)`](docs/plugins/sass.md): Sass (`.scss`, `.sass`)
 - [`lan(options)`](docs/plugins/lan.md): access the site from phones and other devices on the LAN
-- [`copy(options)`](docs/plugins/copy.md): copy static files into `outDir`
+- [`copy(entries)`](docs/plugins/copy.md): copy static files into `outDir`
 - [`favicons(options)`](docs/plugins/favicons.md): favicons and a webmanifest
 - [Custom plugins](docs/plugins/custom-plugins.md): esbuild plugins and bundler hooks
 
