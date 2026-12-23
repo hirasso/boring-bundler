@@ -1,5 +1,15 @@
 # boring-bundler
 
+## 0.13.0
+
+### Minor Changes
+
+- d8bbb9f: `tailwindcss()` now supports Tailwind v3: with `tailwindcss@3` installed, it uses Tailwind's own PostCSS plugin and `tailwind.config.*` from the cwd, no `@tailwindcss/postcss` needed (#43)
+  
+  ```sh
+  npm i -D tailwindcss@3
+  ```
+
 ## 0.12.0
 
 ### Minor Changes
